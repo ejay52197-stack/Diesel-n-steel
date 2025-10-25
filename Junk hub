@@ -1,0 +1,253 @@
+--// SERVICES
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Players = game:GetService("Players")
+local Player = Players.LocalPlayer or Players.PlayerAdded:Wait()
+local PlayerGui = Player:WaitForChild("PlayerGui")
+
+--// CONFIGURATION CONSTANTS
+local UI_SIZE = UDim2.new(0, 420, 0, 360) -- Increased height for better spacing and chatbox
+local ACCENT_COLOR = Color3.fromRGB(80, 150, 255)
+local BACKGROUND_COLOR = Color3.fromRGB(25, 25, 25) -- Solid, deep charcoal gray
+local INPUT_COLOR = Color3.fromRGB(40, 40, 40) -- Slightly lighter input background
+local CHATBOX_HEIGHT = 100 -- Increased chat box height
+
+--// UI HELPER FUNCTIONS
+local function makeGradient(parent, color1, color2)
+	local gradient = Instance.new("UIGradient", parent)
+	gradient.Color = ColorSequence.new({
+		ColorSequenceKeypoint.new(0, color1),
+		ColorSequenceKeypoint.new(1, color2)
+	})
+	gradient.Rotation = 90
+	return gradient
+end
+
+--// CREATE MAIN UI
+local ScreenGui = Instance.new("ScreenGui")
+ScreenGui.Name = "JunkHubUI"
+ScreenGui.ResetOnSpawn = false
+ScreenGui.IgnoreGuiInset = false
+ScreenGui.Parent = PlayerGui
+
+-- Main Frame (SOLID Look)
+local Frame = Instance.new("Frame")
+Frame.Size = UI_SIZE
+-- Updated position to center with new size
+Frame.Position = UDim2.new(0.5, -UI_SIZE.X.Offset / 2, 0.5, -UI_SIZE.Y.Offset / 2)
+Frame.BackgroundColor3 = BACKGROUND_COLOR
+Frame.BackgroundTransparency = 0 -- REMOVED FROSTED GLASS EFFECT (solid color)
+Frame.BorderSizePixel = 0
+Frame.Active = true
+Frame.Draggable = true
+Frame.Parent = ScreenGui
+
+-- UI Styling
+local UIScale = Instance.new("UIScale", Frame)
+UIScale.Scale = 1
+local UICorner = Instance.new("UICorner", Frame)
+UICorner.CornerRadius = UDim.new(0, 16)
+
+local UIStroke = Instance.new("UIStroke", Frame)
+UIStroke.Thickness = 1
+UIStroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+UIStroke.Color = ACCENT_COLOR -- Subtle blue glow
+UIStroke.Transparency = 0.5
+
+local Padding = Instance.new("UIPadding", Frame)
+Padding.PaddingTop = UDim.new(0, 15)
+Padding.PaddingBottom = UDim.new(0, 15)
+Padding.PaddingLeft = UDim.new(0, 15)
+Padding.PaddingRight = UDim.new(0, 15)
+
+-- Title Bar (JUNK HUB)
+local Title = Instance.new("TextLabel", Frame)
+Title.Size = UDim2.new(1, -30, 0, 40)
+Title.Position = UDim2.new(0, 15, 0, 10)
+Title.BackgroundTransparency = 1
+Title.Text = "🗑️ JUNK HUB"
+Title.TextColor3 = Color3.fromRGB(255, 255, 255)
+Title.Font = Enum.Font.GothamBold
+Title.TextSize = 24
+Title.TextXAlignment = Enum.TextXAlignment.Center
+
+-- Thin separator line (Modern, subtle divider)
+local Line = Instance.new("Frame", Frame)
+Line.Size = UDim2.new(1, -30, 0, 1)
+Line.Position = UDim2.new(0, 15, 0, 58)
+Line.BackgroundColor3 = ACCENT_COLOR
+Line.BackgroundTransparency = 0.5
+Instance.new("UICorner", Line).CornerRadius = UDim.new(0, 1)
+
+-- Jeepney name box (Input Field 1)
+local JeepBox = Instance.new("TextBox", Frame)
+JeepBox.Size = UDim2.new(1, -30, 0, 45)
+JeepBox.Position = UDim2.new(0, 15, 0, 80)
+JeepBox.PlaceholderText = "Enter your Jeepney name..."
+JeepBox.Text = ""
+JeepBox.TextColor3 = Color3.fromRGB(255, 255, 255)
+JeepBox.BackgroundColor3 = INPUT_COLOR
+JeepBox.BackgroundTransparency = 0
+JeepBox.Font = Enum.Font.Gotham
+JeepBox.TextSize = 16
+JeepBox.TextScaled = false
+Instance.new("UICorner", JeepBox).CornerRadius = UDim.new(0, 8)
+local JeepStroke = Instance.new("UIStroke", JeepBox)
+JeepStroke.Color = ACCENT_COLOR
+JeepStroke.Thickness = 1
+JeepStroke.Transparency = 0.6
+
+-- NPC Chat code box (Input Field 2)
+local ChatBox = Instance.new("TextBox", Frame)
+ChatBox.Size = UDim2.new(1, -30, 0, CHATBOX_HEIGHT)
+ChatBox.Position = UDim2.new(0, 15, 0, 135)
+ChatBox.PlaceholderText = "Paste NPC chat code here..."
+ChatBox.Text = ""
+ChatBox.TextColor3 = Color3.fromRGB(255, 255, 255)
+ChatBox.BackgroundColor3 = INPUT_COLOR
+ChatBox.BackgroundTransparency = 0
+ChatBox.Font = Enum.Font.Gotham
+ChatBox.TextSize = 16
+ChatBox.TextScaled = false
+ChatBox.MultiLine = true
+ChatBox.TextWrapped = true
+Instance.new("UICorner", ChatBox).CornerRadius = UDim.new(0, 8)
+local ChatStroke = Instance.new("UIStroke", ChatBox)
+ChatStroke.Color = ACCENT_COLOR
+ChatStroke.Thickness = 1
+ChatStroke.Transparency = 0.6
+
+-- Info label (Status Indicator)
+local Info = Instance.new("TextLabel", Frame)
+Info.Size = UDim2.new(1, -30, 0, 20)
+Info.Position = UDim2.new(0, 15, 0, 248)
+Info.BackgroundTransparency = 1
+Info.TextColor3 = Color3.fromRGB(150, 255, 170)
+Info.Font = Enum.Font.Gotham
+Info.TextSize = 16
+Info.TextXAlignment = Enum.TextXAlignment.Left
+Info.Text = "💬 Waiting for input..."
+Info.Parent = Frame
+
+-- Buttons Frame
+local BtnFrame = Instance.new("Frame", Frame)
+BtnFrame.Size = UDim2.new(1, -30, 0, 50)
+BtnFrame.Position = UDim2.new(0, 15, 0, 278)
+BtnFrame.BackgroundTransparency = 1
+BtnFrame.Parent = Frame
+
+-- Start Button (Modern Green Gradient)
+local StartBtn = Instance.new("TextButton", BtnFrame)
+StartBtn.Size = UDim2.new(0.48, 0, 1, 0)
+StartBtn.Position = UDim2.new(0, 0, 0, 0)
+StartBtn.Text = "▶️ START"
+StartBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+StartBtn.Font = Enum.Font.GothamBold
+StartBtn.TextScaled = false
+StartBtn.TextSize = 20
+StartBtn.BackgroundColor3 = Color3.fromRGB(0, 180, 0)
+Instance.new("UICorner", StartBtn).CornerRadius = UDim.new(0, 10)
+makeGradient(StartBtn, Color3.fromRGB(50, 200, 100), Color3.fromRGB(0, 150, 70)) -- Emerald Green
+Instance.new("UIStroke", StartBtn).Color = Color3.fromRGB(255, 255, 255); Instance.new("UIStroke", StartBtn).Thickness = 0.5; Instance.new("UIStroke", StartBtn).Transparency = 0.9
+
+-- Stop Button (Modern Red Gradient)
+local StopBtn = Instance.new("TextButton", BtnFrame)
+StopBtn.Size = UDim2.new(0.48, 0, 1, 0)
+StopBtn.Position = UDim2.new(0.52, 0, 0, 0)
+StopBtn.Text = "⏹ STOP"
+StopBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+StopBtn.Font = Enum.Font.GothamBold
+StopBtn.TextScaled = false
+StopBtn.TextSize = 20
+StopBtn.BackgroundColor3 = Color3.fromRGB(200, 0, 0)
+Instance.new("UICorner", StopBtn).CornerRadius = UDim.new(0, 10)
+makeGradient(StopBtn, Color3.fromRGB(255, 80, 80), Color3.fromRGB(180, 0, 0)) -- Crimson Red
+Instance.new("UIStroke", StopBtn).Color = Color3.fromRGB(255, 255, 255); Instance.new("UIStroke", StopBtn).Thickness = 0.5; Instance.new("UIStroke", StopBtn).Transparency = 0.9
+
+--// GAME LOGIC (UNCHANGED)
+local Remotes = ReplicatedStorage:WaitForChild("Remotes")
+local JoinQueue = Remotes:WaitForChild("JoinQueue")
+local RecieveCoin = Remotes:WaitForChild("RecieveCoin")
+local PlayVoiceOver = Remotes:WaitForChild("PlayVoiceOver")
+local PassengerChatted = Remotes:WaitForChild("PassengerChatted")
+
+local running = false
+local BasePassword = 0
+
+local function parsePassword(code)
+	local pw = code:match("Password%s*=%s*(%d+)")
+	return tonumber(pw)
+end
+
+local function AutoCoin()
+	local jeepName = JeepBox.Text
+	if jeepName == "" then
+		Info.Text = "⚠️ Enter your Jeepney name first!"
+		return
+	end
+
+	local myJeepney = workspace:WaitForChild("Jeepnies"):FindFirstChild(jeepName)
+	if not myJeepney then
+		Info.Text = "⚠️ Jeepney not found: " .. jeepName
+		return
+	end
+
+	Info.Text = "✅ Jeepney found: " .. jeepName
+
+	local PassengerValues = myJeepney:FindFirstChild("PassengerValues")
+	local Bulakan = workspace.Map.Misc.QueueBoundBoxes["Malolos - Bulakan"].Bulakan
+	local passengers = workspace:WaitForChild("Passengers"):GetChildren()
+	local Passenger1, Passenger2, VoiceOver
+
+	for _, p in ipairs(passengers) do
+		if p:FindFirstChild("HumanoidRootPart") and p.HumanoidRootPart:FindFirstChild("VoiceOverBoundBox") then
+			if not Passenger1 then
+				Passenger1 = p
+			elseif not Passenger2 then
+				Passenger2 = p
+				VoiceOver = p.HumanoidRootPart.VoiceOverBoundBox:GetChildren()[1]
+				break
+			end
+		end
+	end
+
+	while running do
+		local code = ChatBox.Text
+		local pw = parsePassword(code)
+		if pw then
+			BasePassword = pw
+			Info.Text = "🔑 Using Password: " .. tostring(pw)
+		else
+			Info.Text = "⚠️ Invalid NPC chat code!"
+			task.wait(1)
+			continue
+		end
+
+		local msg = code:match('Text%s*=%s*"(.-)"') or "Bayad po!"
+		if Passenger1 then
+			PassengerChatted:FireServer({Password = BasePassword, Text = msg, Character = Passenger1})
+		end
+
+		task.wait(0.15)
+		JoinQueue:FireServer({Password = BasePassword, Join = true, BoundBox = Bulakan, Jeepney = myJeepney})
+		task.wait(0.15)
+		if PassengerValues then
+			RecieveCoin:FireServer({Value = math.random(13, 100), PassengerValues = PassengerValues, Main = true, Password = BasePassword})
+		end
+		task.wait(0.15)
+		JoinQueue:FireServer({Password = BasePassword, Join = false, BoundBox = Bulakan, Jeepney = myJeepney})
+		task.wait(0.15)
+	end
+end
+
+StartBtn.MouseButton1Click:Connect(function()
+	if running then return end
+	running = true
+	Info.Text = "⏳ Running..."
+	task.spawn(AutoCoin)
+end)
+
+StopBtn.MouseButton1Click:Connect(function()
+	running = false
+	Info.Text = "🟥 Stopped"
+end)
+
